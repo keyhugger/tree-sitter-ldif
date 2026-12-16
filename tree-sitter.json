@@ -7,7 +7,8 @@
       "title": "LDIF",
       "scope": "source.ldif",
       "file-types": [
-        "ldif"
+        "ldif",
+        "schema"
       ],
       "injection-regex": "^ldif$",
       "class-name": "TreeSitterLdif",
@@ -17,7 +18,7 @@
   "metadata": {
     "version": "0.1.0",
     "license": "MIT",
-    "description": "LDIF (LDAP Data Interchange Format, RFC 2849) grammar for tree-sitter",
+    "description": "LDIF (LDAP Data Interchange Format, RFC 2849) and LDAP schema grammar for tree-sitter",
     "authors": [
       {
         "name": "KKMP",

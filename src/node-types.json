@@ -26,6 +26,11 @@
     }
   },
   {
+    "type": "attribute_type",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "attribute_type_and_value",
     "named": true,
     "fields": {
@@ -88,12 +93,26 @@
           }
         ]
       },
+      "index": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "ordered_index",
+            "named": true
+          }
+        ]
+      },
       "value": {
         "multiple": false,
         "required": false,
         "types": [
           {
             "type": "base64_string",
+            "named": true
+          },
+          {
+            "type": "schema_definition",
             "named": true
           },
           {
@@ -421,6 +440,79 @@
     }
   },
   {
+    "type": "object_identifier_macro",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "descr",
+            "named": true
+          }
+        ]
+      },
+      "oid": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "oid",
+            "named": true
+          },
+          {
+            "type": "oid_macro",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "oid",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "oid_list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "descr",
+          "named": true
+        },
+        {
+          "type": "oid",
+          "named": true
+        },
+        {
+          "type": "oid_macro",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "qdstring_list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "qdstring",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "relative_distinguished_name",
     "named": true,
     "fields": {},
@@ -433,6 +525,226 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "schema_definition",
+    "named": true,
+    "fields": {
+      "oid": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "descr",
+            "named": true
+          },
+          {
+            "type": "oid",
+            "named": true
+          },
+          {
+            "type": "oid_macro",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "schema_element",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "schema_directive",
+    "named": true,
+    "fields": {
+      "definition": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "schema_definition",
+            "named": true
+          }
+        ]
+      },
+      "kind": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "attributetype",
+            "named": false
+          },
+          {
+            "type": "ditcontentrule",
+            "named": false
+          },
+          {
+            "type": "ldapsyntax",
+            "named": false
+          },
+          {
+            "type": "objectclass",
+            "named": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "schema_element",
+    "named": true,
+    "fields": {
+      "keyword": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "ABSTRACT",
+            "named": false
+          },
+          {
+            "type": "APPLIES",
+            "named": false
+          },
+          {
+            "type": "AUX",
+            "named": false
+          },
+          {
+            "type": "AUXILIARY",
+            "named": false
+          },
+          {
+            "type": "COLLECTIVE",
+            "named": false
+          },
+          {
+            "type": "DESC",
+            "named": false
+          },
+          {
+            "type": "EQUALITY",
+            "named": false
+          },
+          {
+            "type": "FORM",
+            "named": false
+          },
+          {
+            "type": "MAY",
+            "named": false
+          },
+          {
+            "type": "MUST",
+            "named": false
+          },
+          {
+            "type": "NAME",
+            "named": false
+          },
+          {
+            "type": "NO-USER-MODIFICATION",
+            "named": false
+          },
+          {
+            "type": "NOT",
+            "named": false
+          },
+          {
+            "type": "OBSOLETE",
+            "named": false
+          },
+          {
+            "type": "OC",
+            "named": false
+          },
+          {
+            "type": "ORDERING",
+            "named": false
+          },
+          {
+            "type": "SINGLE-VALUE",
+            "named": false
+          },
+          {
+            "type": "STRUCTURAL",
+            "named": false
+          },
+          {
+            "type": "SUBSTR",
+            "named": false
+          },
+          {
+            "type": "SUP",
+            "named": false
+          },
+          {
+            "type": "SYNTAX",
+            "named": false
+          },
+          {
+            "type": "USAGE",
+            "named": false
+          },
+          {
+            "type": "extension_name",
+            "named": true
+          }
+        ]
+      },
+      "length": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "syntax_length",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "descr",
+            "named": true
+          },
+          {
+            "type": "oid",
+            "named": true
+          },
+          {
+            "type": "oid_list",
+            "named": true
+          },
+          {
+            "type": "oid_macro",
+            "named": true
+          },
+          {
+            "type": "qdstring",
+            "named": true
+          },
+          {
+            "type": "qdstring_list",
+            "named": true
+          },
+          {
+            "type": "usage",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {
@@ -453,11 +765,24 @@
           "named": true
         },
         {
+          "type": "object_identifier_macro",
+          "named": true
+        },
+        {
+          "type": "schema_directive",
+          "named": true
+        },
+        {
           "type": "version_spec",
           "named": true
         }
       ]
     }
+  },
+  {
+    "type": "syntax_length",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "url",
@@ -466,6 +791,11 @@
   },
   {
     "type": "value",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "version_number",
     "named": true,
     "fields": {}
   },
@@ -484,6 +814,18 @@
         ]
       }
     }
+  },
+  {
+    "type": "$",
+    "named": false
+  },
+  {
+    "type": "(",
+    "named": false
+  },
+  {
+    "type": ")",
+    "named": false
   },
   {
     "type": "+",
@@ -526,12 +868,104 @@
     "named": false
   },
   {
+    "type": "ABSTRACT",
+    "named": false
+  },
+  {
+    "type": "APPLIES",
+    "named": false
+  },
+  {
+    "type": "AUX",
+    "named": false
+  },
+  {
+    "type": "AUXILIARY",
+    "named": false
+  },
+  {
+    "type": "COLLECTIVE",
+    "named": false
+  },
+  {
+    "type": "DESC",
+    "named": false
+  },
+  {
+    "type": "EQUALITY",
+    "named": false
+  },
+  {
+    "type": "FORM",
+    "named": false
+  },
+  {
+    "type": "MAY",
+    "named": false
+  },
+  {
+    "type": "MUST",
+    "named": false
+  },
+  {
+    "type": "NAME",
+    "named": false
+  },
+  {
+    "type": "NO-USER-MODIFICATION",
+    "named": false
+  },
+  {
+    "type": "NOT",
+    "named": false
+  },
+  {
+    "type": "OBSOLETE",
+    "named": false
+  },
+  {
+    "type": "OC",
+    "named": false
+  },
+  {
+    "type": "ORDERING",
+    "named": false
+  },
+  {
+    "type": "SINGLE-VALUE",
+    "named": false
+  },
+  {
+    "type": "STRUCTURAL",
+    "named": false
+  },
+  {
+    "type": "SUBSTR",
+    "named": false
+  },
+  {
+    "type": "SUP",
+    "named": false
+  },
+  {
+    "type": "SYNTAX",
+    "named": false
+  },
+  {
+    "type": "USAGE",
+    "named": false
+  },
+  {
     "type": "add",
     "named": false
   },
   {
-    "type": "attribute_type",
-    "named": true
+    "type": "attributeTypes",
+    "named": false
+  },
+  {
+    "type": "attributetype",
+    "named": false
   },
   {
     "type": "base64_string",
@@ -551,6 +985,14 @@
     "named": false
   },
   {
+    "type": "dITContentRules",
+    "named": false
+  },
+  {
+    "type": "dITStructureRules",
+    "named": false
+  },
+  {
     "type": "delete",
     "named": false
   },
@@ -559,11 +1001,23 @@
     "named": false
   },
   {
+    "type": "descr",
+    "named": true
+  },
+  {
+    "type": "ditcontentrule",
+    "named": false
+  },
+  {
     "type": "dn",
     "named": false
   },
   {
     "type": "escape_sequence",
+    "named": true
+  },
+  {
+    "type": "extension_name",
     "named": true
   },
   {
@@ -579,6 +1033,22 @@
     "named": false
   },
   {
+    "type": "ldapSyntaxes",
+    "named": false
+  },
+  {
+    "type": "ldapsyntax",
+    "named": false
+  },
+  {
+    "type": "matchingRuleUse",
+    "named": false
+  },
+  {
+    "type": "matchingRules",
+    "named": false
+  },
+  {
     "type": "moddn",
     "named": false
   },
@@ -591,6 +1061,10 @@
     "named": false
   },
   {
+    "type": "nameForms",
+    "named": false
+  },
+  {
     "type": "newrdn",
     "named": false
   },
@@ -599,11 +1073,47 @@
     "named": false
   },
   {
-    "type": "oid",
+    "type": "objectClasses",
+    "named": false
+  },
+  {
+    "type": "objectclass",
+    "named": false
+  },
+  {
+    "type": "objectidentifier",
+    "named": false
+  },
+  {
+    "type": "oid_macro",
     "named": true
   },
   {
+    "type": "olcAttributeTypes",
+    "named": false
+  },
+  {
+    "type": "olcDitContentRules",
+    "named": false
+  },
+  {
+    "type": "olcLdapSyntaxes",
+    "named": false
+  },
+  {
+    "type": "olcObjectClasses",
+    "named": false
+  },
+  {
     "type": "option",
+    "named": true
+  },
+  {
+    "type": "ordered_index",
+    "named": true
+  },
+  {
+    "type": "qdstring",
     "named": true
   },
   {
@@ -619,11 +1129,19 @@
     "named": false
   },
   {
+    "type": "usage",
+    "named": true
+  },
+  {
     "type": "version",
     "named": false
   },
   {
-    "type": "version_number",
-    "named": true
+    "type": "{",
+    "named": false
+  },
+  {
+    "type": "}",
+    "named": false
   }
 ]

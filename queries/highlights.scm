@@ -82,3 +82,61 @@
 "=" @operator
 
 "-" @punctuation.special
+
+; Schema definitions (RFC 4512) and OpenLDAP .schema files
+[
+  "attributetype"
+  "objectclass"
+  "ldapsyntax"
+  "ditcontentrule"
+  "objectidentifier"
+] @keyword
+
+[
+  "NAME"
+  "DESC"
+  "OBSOLETE"
+  "SUP"
+  "EQUALITY"
+  "ORDERING"
+  "SUBSTR"
+  "SYNTAX"
+  "SINGLE-VALUE"
+  "COLLECTIVE"
+  "NO-USER-MODIFICATION"
+  "USAGE"
+  "ABSTRACT"
+  "STRUCTURAL"
+  "AUXILIARY"
+  "MUST"
+  "MAY"
+  "APPLIES"
+  "AUX"
+  "NOT"
+  "FORM"
+  "OC"
+] @keyword
+
+(extension_name) @attribute
+
+(descr) @type
+
+(oid_macro) @constant
+
+(usage) @constant.builtin
+
+(qdstring) @string
+
+[
+  (syntax_length)
+  (ordered_index)
+] @number
+
+[
+  "("
+  ")"
+  "{"
+  "}"
+] @punctuation.bracket
+
+"$" @punctuation.delimiter

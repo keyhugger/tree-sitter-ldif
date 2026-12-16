@@ -1,7 +1,7 @@
 {
   "name": "tree-sitter-ldif",
   "version": "0.1.0",
-  "description": "LDIF (LDAP Data Interchange Format, RFC 2849) grammar for tree-sitter",
+  "description": "LDIF (LDAP Data Interchange Format, RFC 2849) and LDAP schema grammar for tree-sitter",
   "type": "module",
   "repository": {
     "type": "git",
