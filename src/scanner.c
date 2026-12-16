@@ -107,8 +107,14 @@ bool tree_sitter_ldif_external_scanner_scan(void *payload, TSLexer *lexer,
   // zero-width end-of-file EOL in that case, so the parser cannot loop.
   bool in_error_recovery = valid_symbols[ERROR_SENTINEL];
 
-  // Tokens that only exist at the very beginning of a line.
-  if (lexer->get_column(lexer) == 0) {
+  // Tokens that only exist at the very beginning of a line. get_column() is
+  // slow (it rescans the line), so only ask for it when such a token can
+  // start here.
+  int32_t c = lexer->lookahead;
+  bool may_start_line_token =
+      (valid_symbols[COMMENT] && c == '#') ||
+      (valid_symbols[BLANK_LINE] && (c == '\n' || c == '\r' || is_blank(c)));
+  if (may_start_line_token && lexer->get_column(lexer) == 0) {
     if (valid_symbols[COMMENT] && lexer->lookahead == '#') {
       // The state is kept: a comment inside a definition does not end it.
       return scan_comment(lexer, !scanner->in_continued_line);
