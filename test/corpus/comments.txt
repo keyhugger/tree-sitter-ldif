@@ -1,0 +1,95 @@
+================================================================================
+Comment only
+================================================================================
+# Comments is nice
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment))
+
+================================================================================
+Folded comment
+================================================================================
+# This comment
+  is folded over
+  three lines
+dn: cn=a
+cn: a
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (value))))
+
+================================================================================
+Comments between and inside records
+================================================================================
+# leading comment
+dn: cn=a
+# inside a record
+cn: a
+
+# between records
+
+dn: cn=b
+cn: b
+# trailing comment
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (comment)
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (value)))
+  (comment)
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (value)))
+  (comment))
+
+================================================================================
+Hash inside a value is not a comment
+================================================================================
+dn: cn=a
+description: value # not a comment
+--------------------------------------------------------------------------------
+
+(source_file
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (value))))

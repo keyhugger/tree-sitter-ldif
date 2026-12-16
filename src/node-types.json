@@ -1,52 +1,74 @@
 [
   {
-    "type": "AttributeDescription",
+    "type": "attribute_description",
     "named": true,
-    "fields": {},
+    "fields": {
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "attribute_type",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "attributeType",
-          "named": true
-        },
-        {
-          "type": "options",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "attributeType",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
       "required": false,
       "types": [
         {
-          "type": "ldap_oid",
+          "type": "option",
           "named": true
         }
       ]
     }
   },
   {
-    "type": "attributeTypeAndValue",
+    "type": "attribute_type_and_value",
+    "named": true,
+    "fields": {
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "attribute_type",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "attribute_value",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "attribute_value",
     "named": true,
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
-          "type": "attributeType",
+          "type": "escape_sequence",
           "named": true
         },
         {
-          "type": "string",
+          "type": "hex_string",
+          "named": true
+        },
+        {
+          "type": "quoted_string",
           "named": true
         }
       ]
@@ -55,41 +77,56 @@
   {
     "type": "attrval_spec",
     "named": true,
+    "fields": {
+      "attribute": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "attribute_description",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "base64_string",
+            "named": true
+          },
+          {
+            "type": "url",
+            "named": true
+          },
+          {
+            "type": "value",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "boolean_flag",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "change_add",
+    "named": true,
     "fields": {},
     "children": {
       "multiple": true,
       "required": true,
       "types": [
         {
-          "type": "AttributeDescription",
-          "named": true
-        },
-        {
-          "type": "value_spec",
+          "type": "attrval_spec",
           "named": true
         }
       ]
     }
-  },
-  {
-    "type": "base64_string",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "identifier",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "change_add",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "change_delete",
@@ -99,7 +136,25 @@
   {
     "type": "change_moddn",
     "named": true,
-    "fields": {}
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "deleteoldrdn",
+          "named": true
+        },
+        {
+          "type": "newrdn",
+          "named": true
+        },
+        {
+          "type": "newsuperior",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "change_modify",
@@ -117,77 +172,38 @@
     }
   },
   {
-    "type": "changerecord",
+    "type": "change_record",
     "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "change_add",
-          "named": true
-        },
-        {
-          "type": "change_delete",
-          "named": true
-        },
-        {
-          "type": "change_moddn",
-          "named": true
-        },
-        {
-          "type": "change_modify",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "distinguishedName",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "name",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "dn_spec",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "distinguishedName",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "ldap_oid",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "ldif_change_record",
-    "named": true,
-    "fields": {},
+    "fields": {
+      "change": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "change_add",
+            "named": true
+          },
+          {
+            "type": "change_delete",
+            "named": true
+          },
+          {
+            "type": "change_moddn",
+            "named": true
+          },
+          {
+            "type": "change_modify",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": true,
       "types": [
         {
-          "type": "changerecord",
+          "type": "control",
           "named": true
         },
         {
@@ -198,7 +214,7 @@
     }
   },
   {
-    "type": "mod_spec",
+    "type": "content_record",
     "named": true,
     "fields": {},
     "children": {
@@ -206,9 +222,157 @@
       "required": true,
       "types": [
         {
-          "type": "AttributeDescription",
+          "type": "attrval_spec",
           "named": true
         },
+        {
+          "type": "dn_spec",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "control",
+    "named": true,
+    "fields": {
+      "criticality": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "criticality",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "oid",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "base64_string",
+            "named": true
+          },
+          {
+            "type": "url",
+            "named": true
+          },
+          {
+            "type": "value",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "criticality",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "deleteoldrdn",
+    "named": true,
+    "fields": {
+      "value": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "boolean_flag",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "distinguished_name",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "relative_distinguished_name",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "dn_spec",
+    "named": true,
+    "fields": {
+      "dn": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "base64_string",
+            "named": true
+          },
+          {
+            "type": "distinguished_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "mod_spec",
+    "named": true,
+    "fields": {
+      "attribute": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "attribute_description",
+            "named": true
+          }
+        ]
+      },
+      "operation": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "add",
+            "named": false
+          },
+          {
+            "type": "delete",
+            "named": false
+          },
+          {
+            "type": "increment",
+            "named": false
+          },
+          {
+            "type": "replace",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
         {
           "type": "attrval_spec",
           "named": true
@@ -217,7 +381,47 @@
     }
   },
   {
-    "type": "name",
+    "type": "newrdn",
+    "named": true,
+    "fields": {
+      "rdn": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "base64_string",
+            "named": true
+          },
+          {
+            "type": "relative_distinguished_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "newsuperior",
+    "named": true,
+    "fields": {
+      "dn": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "base64_string",
+            "named": true
+          },
+          {
+            "type": "distinguished_name",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "relative_distinguished_name",
     "named": true,
     "fields": {},
     "children": {
@@ -225,120 +429,61 @@
       "required": true,
       "types": [
         {
-          "type": "name_componet",
+          "type": "attribute_type_and_value",
           "named": true
         }
       ]
     }
-  },
-  {
-    "type": "name_componet",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "attributeTypeAndValue",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "option",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "options",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "option",
-          "named": true
-        },
-        {
-          "type": "options",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "pair",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "source_file",
     "named": true,
+    "root": true,
     "fields": {},
     "children": {
       "multiple": true,
       "required": false,
       "types": [
         {
-          "type": "comment",
+          "type": "change_record",
           "named": true
         },
         {
-          "type": "ldif_change_record",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "string",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "pair",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "value_spec",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "base64_string",
+          "type": "content_record",
           "named": true
         },
         {
-          "type": "url",
+          "type": "version_spec",
           "named": true
         }
       ]
     }
   },
   {
-    "type": "\"",
-    "named": false
+    "type": "url",
+    "named": true,
+    "fields": {}
   },
   {
-    "type": "#",
-    "named": false
+    "type": "value",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "version_spec",
+    "named": true,
+    "fields": {
+      "version": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "version_number",
+            "named": true
+          }
+        ]
+      }
+    }
   },
   {
     "type": "+",
@@ -353,7 +498,11 @@
     "named": false
   },
   {
-    "type": ".",
+    "type": "0",
+    "named": false
+  },
+  {
+    "type": "1",
     "named": false
   },
   {
@@ -361,11 +510,15 @@
     "named": false
   },
   {
-    "type": ";",
+    "type": "::",
     "named": false
   },
   {
-    "type": "<",
+    "type": ":<",
+    "named": false
+  },
+  {
+    "type": ";",
     "named": false
   },
   {
@@ -373,40 +526,57 @@
     "named": false
   },
   {
-    "type": "\\",
-    "named": false
-  },
-  {
     "type": "add",
     "named": false
   },
   {
-    "type": "add:",
-    "named": false
+    "type": "attribute_type",
+    "named": true
   },
   {
-    "type": "changetype:",
+    "type": "base64_string",
+    "named": true
+  },
+  {
+    "type": "changetype",
     "named": false
   },
   {
     "type": "comment",
-    "named": true
+    "named": true,
+    "extra": true
+  },
+  {
+    "type": "control",
+    "named": false
   },
   {
     "type": "delete",
     "named": false
   },
   {
-    "type": "delete:",
+    "type": "deleteoldrdn",
     "named": false
   },
   {
-    "type": "dn:",
+    "type": "dn",
     "named": false
   },
   {
-    "type": "identifier",
+    "type": "escape_sequence",
     "named": true
+  },
+  {
+    "type": "false",
+    "named": false
+  },
+  {
+    "type": "hex_string",
+    "named": true
+  },
+  {
+    "type": "increment",
+    "named": false
   },
   {
     "type": "moddn",
@@ -421,15 +591,39 @@
     "named": false
   },
   {
-    "type": "newrdn:",
+    "type": "newrdn",
     "named": false
   },
   {
-    "type": "replace:",
+    "type": "newsuperior",
     "named": false
   },
   {
-    "type": "url",
+    "type": "oid",
+    "named": true
+  },
+  {
+    "type": "option",
+    "named": true
+  },
+  {
+    "type": "quoted_string",
+    "named": true
+  },
+  {
+    "type": "replace",
+    "named": false
+  },
+  {
+    "type": "true",
+    "named": false
+  },
+  {
+    "type": "version",
+    "named": false
+  },
+  {
+    "type": "version_number",
     "named": true
   }
 ]

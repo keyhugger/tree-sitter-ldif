@@ -1,28 +1,84 @@
+; Comments
 (comment) @comment
 
-; (AttributeDescription) @comment
+; Keywords
+[
+  "version"
+  "dn"
+  "control"
+  "changetype"
+  "newrdn"
+  "deleteoldrdn"
+  "newsuperior"
+] @keyword
 
-; (attributeType) @type
+; Change types (`changetype: add`, ...)
+(change_add
+  "add" @keyword.operator)
 
-((distinguishedName
-  (name
-    (name_componet
-      (attributeTypeAndValue
-        (attributeType) @comment
-        (string) @type
-          )))) @comment)
+(change_delete
+  "delete" @keyword.operator)
 
-(pair) @escape
+(change_modify
+  "modify" @keyword.operator)
 
+(change_moddn
+  [
+    "modrdn"
+    "moddn"
+  ] @keyword.operator)
+
+; Modify operations (`add: attr`, `replace: attr`, ...)
 (mod_spec
-  (AttributeDescription
-    (attributeType
-      ))) @comment
+  operation: _ @keyword.operator)
 
-    (mod_spec
-      (attrval_spec
-        (AttributeDescription
-          (attributeType)))) @type
+; Attribute names
+(attribute_description
+  type: (attribute_type) @property)
 
+(option) @attribute
 
-(ERROR) @error
+; Distinguished names
+(attribute_type_and_value
+  type: (attribute_type) @variable.member)
+
+(attribute_value) @string.special
+
+(escape_sequence) @string.escape
+
+(hex_string) @number
+
+(quoted_string) @string
+
+; Values
+(value) @string
+
+(base64_string) @string.special
+
+(url) @string.special.url
+
+(version_number) @number
+
+(oid) @number
+
+[
+  (criticality)
+  (boolean_flag)
+] @boolean
+
+; Punctuation
+[
+  ":"
+  "::"
+  ":<"
+] @punctuation.delimiter
+
+[
+  ","
+  ";"
+  "+"
+] @punctuation.delimiter
+
+"=" @operator
+
+"-" @punctuation.special

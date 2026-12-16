@@ -5,26 +5,44 @@ alias t := test
 alias c := case
 alias h := highlight
 
-case arg:
-    tree-sitter test -f {{arg}}
+default:
+    just --list
 
+# Regenerate src/parser.c and friends from grammar.js
 gen:
     tree-sitter generate
 
-build:
-    tree-sitter generate
+# Generate the parser and build the shared library
+build: gen
+    tree-sitter build
 
-test: build
+# Run the corpus and highlight tests
+test: gen
     tree-sitter test
 
-debug:
-    tree-sitter parse --debug-build
+# Run the tests whose name matches the argument
+case arg:
+    tree-sitter test --include {{arg}}
 
-parse:
-    tree-sitter parse
+# Regenerate the expected trees of the corpus tests (review the diff!)
+update-tests: gen
+    tree-sitter test --update --show-fields
 
-highlight arg="examples/ast.ldif":
-    tree-sitter highlight {{arg}}
+# Check incremental parsing against random edits of the corpus
+fuzz: gen
+    tree-sitter fuzz
 
-default:
-  just --list
+# Run the Rust and Node.js binding tests
+test-bindings: gen
+    cargo test
+    npm install
+    npm test
+
+debug file="examples/all-features.ldif":
+    tree-sitter parse --debug-build {{file}}
+
+parse file="examples/all-features.ldif":
+    tree-sitter parse {{file}}
+
+highlight file="examples/all-features.ldif":
+    tree-sitter highlight {{file}}

@@ -1,0 +1,48 @@
+version: 1
+# <- keyword
+#      ^ punctuation.delimiter
+#        ^ number
+dn: cn=Jane\, Smith,dc=example
+# <- keyword
+#   ^ variable.member
+#     ^ operator
+#      ^ string.special
+#           ^ string.escape
+#                  ^ punctuation.delimiter
+control: 1.2.840.113556.1.4.805 true
+# <- keyword
+#        ^ number
+#                               ^ boolean
+changetype: modify
+# <- keyword
+#           ^ keyword.operator
+replace: description;lang-en
+# <- keyword.operator
+#        ^ property
+#                    ^ attribute
+description;lang-en: A big sailing fan
+# <- property
+#                    ^ string
+-
+# <- punctuation.special
+add: jpegPhoto
+jpegPhoto:< file:///tmp/photo.jpg
+#           ^ string.special.url
+-
+add: userPassword
+userPassword:: e1NTSEF9
+#        ^ property
+#            ^ punctuation.delimiter
+#              ^ string.special
+-
+
+dn: cn=old,dc=example
+changetype: modrdn
+#           ^ keyword.operator
+newrdn: cn=new
+# <- keyword
+deleteoldrdn: 1
+# <- keyword
+#             ^ boolean
+newsuperior: ou=People,dc=example
+# <- keyword

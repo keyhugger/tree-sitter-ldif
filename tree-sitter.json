@@ -1,0 +1,41 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "ldif",
+      "camelcase": "Ldif",
+      "title": "LDIF",
+      "scope": "source.ldif",
+      "file-types": [
+        "ldif"
+      ],
+      "injection-regex": "^ldif$",
+      "class-name": "TreeSitterLdif",
+      "highlights": "queries/highlights.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "LDIF (LDAP Data Interchange Format, RFC 2849) grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "KKMP",
+        "email": "kevinmeejach@gmail.com"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/keyhugger/tree-sitter-ldif"
+    }
+  },
+  "bindings": {
+    "c": true,
+    "go": false,
+    "java": false,
+    "node": true,
+    "python": false,
+    "rust": true,
+    "swift": false,
+    "zig": false
+  }
+}
