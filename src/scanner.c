@@ -11,20 +11,32 @@
  *                records.
  *   COMMENT      a line that starts with `#` in column 0, together with its
  *                folded continuation lines and its line break.
+ *   CONTINUATION a line break where no line may end (inside an OpenLDAP
+ *                `.schema` definition) that is followed by an indented line
+ *                or a comment line. It is an extra, so it acts as whitespace.
  *
- * The scanner keeps no state, so serialization is a no-op.
+ * State: whether the last external token was a CONTINUATION (or a comment
+ * that followed one). A comment inside a multi-line `.schema` definition ends
+ * at its line break: the indented line after it continues the definition, it
+ * is not a folded comment line.
  */
 
 #include "tree_sitter/parser.h"
 
 #include <stdbool.h>
+#include <stdlib.h>
 
 enum TokenType {
   EOL,
   BLANK_LINE,
   COMMENT,
+  CONTINUATION,
   ERROR_SENTINEL,
 };
+
+typedef struct {
+  bool in_continued_line;
+} Scanner;
 
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 
@@ -50,9 +62,10 @@ static bool consume_line_break(TSLexer *lexer) {
 
 /*
  * Scan a comment line, starting at the `#`. The token ends after the line
- * break of the last (possibly folded) line, or at the end of the input.
+ * break of the last line, or at the end of the input. If `allow_folding` is
+ * set, lines starting with a space continue the comment (RFC 2849).
  */
-static bool scan_comment(TSLexer *lexer) {
+static bool scan_comment(TSLexer *lexer, bool allow_folding) {
   for (;;) {
     while (!lexer->eof(lexer) && !is_line_break(lexer->lookahead)) {
       advance(lexer);
@@ -62,32 +75,33 @@ static bool scan_comment(TSLexer *lexer) {
     if (!consume_line_break(lexer)) break;
     lexer->mark_end(lexer);
     // A line starting with a single space continues the comment.
-    if (lexer->lookahead != ' ') break;
+    if (!allow_folding || lexer->lookahead != ' ') break;
   }
   lexer->result_symbol = COMMENT;
   return true;
 }
 
-void *tree_sitter_ldif_external_scanner_create(void) { return NULL; }
+void *tree_sitter_ldif_external_scanner_create(void) {
+  return calloc(1, sizeof(Scanner));
+}
 
-void tree_sitter_ldif_external_scanner_destroy(void *payload) { (void)payload; }
+void tree_sitter_ldif_external_scanner_destroy(void *payload) { free(payload); }
 
 unsigned tree_sitter_ldif_external_scanner_serialize(void *payload, char *buffer) {
-  (void)payload;
-  (void)buffer;
-  return 0;
+  Scanner *scanner = (Scanner *)payload;
+  buffer[0] = (char)scanner->in_continued_line;
+  return 1;
 }
 
 void tree_sitter_ldif_external_scanner_deserialize(void *payload, const char *buffer,
                                                    unsigned length) {
-  (void)payload;
-  (void)buffer;
-  (void)length;
+  Scanner *scanner = (Scanner *)payload;
+  scanner->in_continued_line = length > 0 && buffer[0];
 }
 
 bool tree_sitter_ldif_external_scanner_scan(void *payload, TSLexer *lexer,
                                             const bool *valid_symbols) {
-  (void)payload;
+  Scanner *scanner = (Scanner *)payload;
 
   // During error recovery every symbol is marked valid. Never produce the
   // zero-width end-of-file EOL in that case, so the parser cannot loop.
@@ -96,7 +110,8 @@ bool tree_sitter_ldif_external_scanner_scan(void *payload, TSLexer *lexer,
   // Tokens that only exist at the very beginning of a line.
   if (lexer->get_column(lexer) == 0) {
     if (valid_symbols[COMMENT] && lexer->lookahead == '#') {
-      return scan_comment(lexer);
+      // The state is kept: a comment inside a definition does not end it.
+      return scan_comment(lexer, !scanner->in_continued_line);
     }
 
     if (valid_symbols[BLANK_LINE]) {
@@ -104,6 +119,7 @@ bool tree_sitter_ldif_external_scanner_scan(void *payload, TSLexer *lexer,
       if (consume_line_break(lexer)) {
         lexer->mark_end(lexer);
         lexer->result_symbol = BLANK_LINE;
+        scanner->in_continued_line = false;
         return true;
       }
       return false;
@@ -117,6 +133,7 @@ bool tree_sitter_ldif_external_scanner_scan(void *payload, TSLexer *lexer,
       if (in_error_recovery) return false;
       lexer->mark_end(lexer);
       lexer->result_symbol = EOL;
+      scanner->in_continued_line = false;
       return true;
     }
 
@@ -128,7 +145,27 @@ bool tree_sitter_ldif_external_scanner_scan(void *payload, TSLexer *lexer,
     if (lexer->lookahead == ' ') return false;
 
     lexer->result_symbol = EOL;
+    scanner->in_continued_line = false;
     return true;
+  }
+
+  // No line can end here, so we are in the middle of a construct that may
+  // span lines, such as a `.schema` definition:
+  //
+  //   attributetype ( 1.2.3 NAME 'example'
+  //   \tDESC 'indented continuation line'
+  //   #\tSYNTAX 1.2.3  <- a commented out line
+  //   \tSYNTAX 1.3.6.1.4.1.1466.115.121.1.15 )
+  if (valid_symbols[CONTINUATION] && !in_error_recovery) {
+    while (is_blank(lexer->lookahead)) skip(lexer);
+    if (!consume_line_break(lexer)) return false;
+    if (lexer->lookahead == ' ' || lexer->lookahead == '\t' ||
+        lexer->lookahead == '#') {
+      lexer->mark_end(lexer);
+      lexer->result_symbol = CONTINUATION;
+      scanner->in_continued_line = true;
+      return true;
+    }
   }
 
   return false;

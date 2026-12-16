@@ -1,9 +1,42 @@
 {
   "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
   "name": "ldif",
-  "word": "attribute_type",
+  "word": "_identifier",
   "rules": {
     "source_file": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_blank_line"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_ldif"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_schema_file"
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
+    "_ldif": {
       "type": "SEQ",
       "members": [
         {
@@ -14,7 +47,8 @@
               "name": "version_spec"
             },
             {
-              "type": "BLANK"
+              "type": "SYMBOL",
+              "name": "_record"
             }
           ]
         },
@@ -25,11 +59,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "content_record"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "change_record"
+                "name": "_record"
               },
               {
                 "type": "SYMBOL",
@@ -40,6 +70,19 @@
         }
       ]
     },
+    "_record": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "content_record"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "change_record"
+        }
+      ]
+    },
     "version_spec": {
       "type": "SEQ",
       "members": [
@@ -47,7 +90,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[vV][eE][rR][sS][iI][oO][nN]"
+            "value": "[vV](\\r?\\n )?[eE](\\r?\\n )?[rR](\\r?\\n )?[sS](\\r?\\n )?[iI](\\r?\\n )?[oO](\\r?\\n )?[nN]"
           },
           "named": false,
           "value": "version"
@@ -72,7 +115,7 @@
     },
     "version_number": {
       "type": "PATTERN",
-      "value": "\\d+"
+      "value": "[0-9]((\\r?\\n )?[0-9])*"
     },
     "content_record": {
       "type": "SEQ",
@@ -138,7 +181,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[dD][nN]"
+            "value": "[dD](\\r?\\n )?[nN]"
           },
           "named": false,
           "value": "dn"
@@ -175,7 +218,12 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": ":(\\r?\\n )?:"
+                  },
+                  "named": false,
                   "value": "::"
                 },
                 {
@@ -211,7 +259,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[cC][oO][nN][tT][rR][oO][lL]"
+            "value": "[cC](\\r?\\n )?[oO](\\r?\\n )?[nN](\\r?\\n )?[tT](\\r?\\n )?[rR](\\r?\\n )?[oO](\\r?\\n )?[lL]"
           },
           "named": false,
           "value": "control"
@@ -269,7 +317,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[tT][rR][uU][eE]"
+            "value": "[tT](\\r?\\n )?[rR](\\r?\\n )?[uU](\\r?\\n )?[eE]"
           },
           "named": false,
           "value": "true"
@@ -278,7 +326,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[fF][aA][lL][sS][eE]"
+            "value": "[fF](\\r?\\n )?[aA](\\r?\\n )?[lL](\\r?\\n )?[sS](\\r?\\n )?[eE]"
           },
           "named": false,
           "value": "false"
@@ -286,25 +334,332 @@
       ]
     },
     "attrval_spec": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "attribute",
+              "content": {
+                "type": "SYMBOL",
+                "name": "attribute_description"
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_value_spec"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_eol"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "attribute",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_schema_attribute_description"
+                },
+                "named": true,
+                "value": "attribute_description"
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_schema_value_spec"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_eol"
+            }
+          ]
+        }
+      ]
+    },
+    "_schema_attribute_description": {
       "type": "SEQ",
       "members": [
         {
           "type": "FIELD",
-          "name": "attribute",
+          "name": "type",
           "content": {
-            "type": "SYMBOL",
-            "name": "attribute_description"
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_schema_attribute_name"
+            },
+            "named": true,
+            "value": "attribute_type"
           }
         },
         {
-          "type": "SYMBOL",
-          "name": "_value_spec"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_eol"
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ";"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "option"
+              }
+            ]
+          }
         }
       ]
+    },
+    "_schema_attribute_name": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[aA](\\r?\\n )?[tT](\\r?\\n )?[tT](\\r?\\n )?[rR](\\r?\\n )?[iI](\\r?\\n )?[bB](\\r?\\n )?[uU](\\r?\\n )?[tT](\\r?\\n )?[eE](\\r?\\n )?[tT](\\r?\\n )?[yY](\\r?\\n )?[pP](\\r?\\n )?[eE](\\r?\\n )?[sS]"
+          },
+          "named": false,
+          "value": "attributeTypes"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[oO](\\r?\\n )?[bB](\\r?\\n )?[jJ](\\r?\\n )?[eE](\\r?\\n )?[cC](\\r?\\n )?[tT](\\r?\\n )?[cC](\\r?\\n )?[lL](\\r?\\n )?[aA](\\r?\\n )?[sS](\\r?\\n )?[sS](\\r?\\n )?[eE](\\r?\\n )?[sS]"
+          },
+          "named": false,
+          "value": "objectClasses"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[lL](\\r?\\n )?[dD](\\r?\\n )?[aA](\\r?\\n )?[pP](\\r?\\n )?[sS](\\r?\\n )?[yY](\\r?\\n )?[nN](\\r?\\n )?[tT](\\r?\\n )?[aA](\\r?\\n )?[xX](\\r?\\n )?[eE](\\r?\\n )?[sS]"
+          },
+          "named": false,
+          "value": "ldapSyntaxes"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[mM](\\r?\\n )?[aA](\\r?\\n )?[tT](\\r?\\n )?[cC](\\r?\\n )?[hH](\\r?\\n )?[iI](\\r?\\n )?[nN](\\r?\\n )?[gG](\\r?\\n )?[rR](\\r?\\n )?[uU](\\r?\\n )?[lL](\\r?\\n )?[eE](\\r?\\n )?[sS]"
+          },
+          "named": false,
+          "value": "matchingRules"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[mM](\\r?\\n )?[aA](\\r?\\n )?[tT](\\r?\\n )?[cC](\\r?\\n )?[hH](\\r?\\n )?[iI](\\r?\\n )?[nN](\\r?\\n )?[gG](\\r?\\n )?[rR](\\r?\\n )?[uU](\\r?\\n )?[lL](\\r?\\n )?[eE](\\r?\\n )?[uU](\\r?\\n )?[sS](\\r?\\n )?[eE]"
+          },
+          "named": false,
+          "value": "matchingRuleUse"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[dD](\\r?\\n )?[iI](\\r?\\n )?[tT](\\r?\\n )?[cC](\\r?\\n )?[oO](\\r?\\n )?[nN](\\r?\\n )?[tT](\\r?\\n )?[eE](\\r?\\n )?[nN](\\r?\\n )?[tT](\\r?\\n )?[rR](\\r?\\n )?[uU](\\r?\\n )?[lL](\\r?\\n )?[eE](\\r?\\n )?[sS]"
+          },
+          "named": false,
+          "value": "dITContentRules"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[dD](\\r?\\n )?[iI](\\r?\\n )?[tT](\\r?\\n )?[sS](\\r?\\n )?[tT](\\r?\\n )?[rR](\\r?\\n )?[uU](\\r?\\n )?[cC](\\r?\\n )?[tT](\\r?\\n )?[uU](\\r?\\n )?[rR](\\r?\\n )?[eE](\\r?\\n )?[rR](\\r?\\n )?[uU](\\r?\\n )?[lL](\\r?\\n )?[eE](\\r?\\n )?[sS]"
+          },
+          "named": false,
+          "value": "dITStructureRules"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[nN](\\r?\\n )?[aA](\\r?\\n )?[mM](\\r?\\n )?[eE](\\r?\\n )?[fF](\\r?\\n )?[oO](\\r?\\n )?[rR](\\r?\\n )?[mM](\\r?\\n )?[sS]"
+          },
+          "named": false,
+          "value": "nameForms"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[oO](\\r?\\n )?[lL](\\r?\\n )?[cC](\\r?\\n )?[aA](\\r?\\n )?[tT](\\r?\\n )?[tT](\\r?\\n )?[rR](\\r?\\n )?[iI](\\r?\\n )?[bB](\\r?\\n )?[uU](\\r?\\n )?[tT](\\r?\\n )?[eE](\\r?\\n )?[tT](\\r?\\n )?[yY](\\r?\\n )?[pP](\\r?\\n )?[eE](\\r?\\n )?[sS]"
+          },
+          "named": false,
+          "value": "olcAttributeTypes"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[oO](\\r?\\n )?[lL](\\r?\\n )?[cC](\\r?\\n )?[oO](\\r?\\n )?[bB](\\r?\\n )?[jJ](\\r?\\n )?[eE](\\r?\\n )?[cC](\\r?\\n )?[tT](\\r?\\n )?[cC](\\r?\\n )?[lL](\\r?\\n )?[aA](\\r?\\n )?[sS](\\r?\\n )?[sS](\\r?\\n )?[eE](\\r?\\n )?[sS]"
+          },
+          "named": false,
+          "value": "olcObjectClasses"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[oO](\\r?\\n )?[lL](\\r?\\n )?[cC](\\r?\\n )?[lL](\\r?\\n )?[dD](\\r?\\n )?[aA](\\r?\\n )?[pP](\\r?\\n )?[sS](\\r?\\n )?[yY](\\r?\\n )?[nN](\\r?\\n )?[tT](\\r?\\n )?[aA](\\r?\\n )?[xX](\\r?\\n )?[eE](\\r?\\n )?[sS]"
+          },
+          "named": false,
+          "value": "olcLdapSyntaxes"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[oO](\\r?\\n )?[lL](\\r?\\n )?[cC](\\r?\\n )?[dD](\\r?\\n )?[iI](\\r?\\n )?[tT](\\r?\\n )?[cC](\\r?\\n )?[oO](\\r?\\n )?[nN](\\r?\\n )?[tT](\\r?\\n )?[eE](\\r?\\n )?[nN](\\r?\\n )?[tT](\\r?\\n )?[rR](\\r?\\n )?[uU](\\r?\\n )?[lL](\\r?\\n )?[eE](\\r?\\n )?[sS]"
+          },
+          "named": false,
+          "value": "olcDitContentRules"
+        }
+      ]
+    },
+    "_schema_value_spec": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": ":"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "FIELD",
+                              "name": "index",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "ordered_index"
+                              }
+                            },
+                            {
+                              "type": "BLANK"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "FIELD",
+                          "name": "value",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "schema_definition"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "value",
+                      "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_non_schema_value"
+                        },
+                        "named": true,
+                        "value": "value"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": ":(\\r?\\n )?:"
+              },
+              "named": false,
+              "value": "::"
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "value",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "base64_string"
+                  }
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": ":(\\r?\\n )?<"
+              },
+              "named": false,
+              "value": ":<"
+            },
+            {
+              "type": "FIELD",
+              "name": "value",
+              "content": {
+                "type": "SYMBOL",
+                "name": "url"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "_non_schema_value": {
+      "type": "PATTERN",
+      "value": "[^\\r\\n \\t({]([^\\r\\n]|\\r?\\n )*"
+    },
+    "ordered_index": {
+      "type": "PATTERN",
+      "value": "\\{(\\r?\\n )?[0-9]((\\r?\\n )?[0-9])*(\\r?\\n )?\\}"
     },
     "_value_spec": {
       "type": "CHOICE",
@@ -338,7 +693,12 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "STRING",
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": ":(\\r?\\n )?:"
+              },
+              "named": false,
               "value": "::"
             },
             {
@@ -363,7 +723,12 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "STRING",
+              "type": "ALIAS",
+              "content": {
+                "type": "PATTERN",
+                "value": ":(\\r?\\n )?<"
+              },
+              "named": false,
               "value": ":<"
             },
             {
@@ -385,7 +750,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[cC][hH][aA][nN][gG][eE][tT][yY][pP][eE]"
+            "value": "[cC](\\r?\\n )?[hH](\\r?\\n )?[aA](\\r?\\n )?[nN](\\r?\\n )?[gG](\\r?\\n )?[eE](\\r?\\n )?[tT](\\r?\\n )?[yY](\\r?\\n )?[pP](\\r?\\n )?[eE]"
           },
           "named": false,
           "value": "changetype"
@@ -398,7 +763,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[aA][dD][dD]"
+            "value": "[aA](\\r?\\n )?[dD](\\r?\\n )?[dD]"
           },
           "named": false,
           "value": "add"
@@ -423,7 +788,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[cC][hH][aA][nN][gG][eE][tT][yY][pP][eE]"
+            "value": "[cC](\\r?\\n )?[hH](\\r?\\n )?[aA](\\r?\\n )?[nN](\\r?\\n )?[gG](\\r?\\n )?[eE](\\r?\\n )?[tT](\\r?\\n )?[yY](\\r?\\n )?[pP](\\r?\\n )?[eE]"
           },
           "named": false,
           "value": "changetype"
@@ -436,7 +801,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[dD][eE][lL][eE][tT][eE]"
+            "value": "[dD](\\r?\\n )?[eE](\\r?\\n )?[lL](\\r?\\n )?[eE](\\r?\\n )?[tT](\\r?\\n )?[eE]"
           },
           "named": false,
           "value": "delete"
@@ -454,7 +819,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[cC][hH][aA][nN][gG][eE][tT][yY][pP][eE]"
+            "value": "[cC](\\r?\\n )?[hH](\\r?\\n )?[aA](\\r?\\n )?[nN](\\r?\\n )?[gG](\\r?\\n )?[eE](\\r?\\n )?[tT](\\r?\\n )?[yY](\\r?\\n )?[pP](\\r?\\n )?[eE]"
           },
           "named": false,
           "value": "changetype"
@@ -470,7 +835,7 @@
               "type": "ALIAS",
               "content": {
                 "type": "PATTERN",
-                "value": "[mM][oO][dD][rR][dD][nN]"
+                "value": "[mM](\\r?\\n )?[oO](\\r?\\n )?[dD](\\r?\\n )?[rR](\\r?\\n )?[dD](\\r?\\n )?[nN]"
               },
               "named": false,
               "value": "modrdn"
@@ -479,7 +844,7 @@
               "type": "ALIAS",
               "content": {
                 "type": "PATTERN",
-                "value": "[mM][oO][dD][dD][nN]"
+                "value": "[mM](\\r?\\n )?[oO](\\r?\\n )?[dD](\\r?\\n )?[dD](\\r?\\n )?[nN]"
               },
               "named": false,
               "value": "moddn"
@@ -519,7 +884,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[nN][eE][wW][rR][dD][nN]"
+            "value": "[nN](\\r?\\n )?[eE](\\r?\\n )?[wW](\\r?\\n )?[rR](\\r?\\n )?[dD](\\r?\\n )?[nN]"
           },
           "named": false,
           "value": "newrdn"
@@ -548,7 +913,12 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": ":(\\r?\\n )?:"
+                  },
+                  "named": false,
                   "value": "::"
                 },
                 {
@@ -576,7 +946,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[dD][eE][lL][eE][tT][eE][oO][lL][dD][rR][dD][nN]"
+            "value": "[dD](\\r?\\n )?[eE](\\r?\\n )?[lL](\\r?\\n )?[eE](\\r?\\n )?[tT](\\r?\\n )?[eE](\\r?\\n )?[oO](\\r?\\n )?[lL](\\r?\\n )?[dD](\\r?\\n )?[rR](\\r?\\n )?[dD](\\r?\\n )?[nN]"
           },
           "named": false,
           "value": "deleteoldrdn"
@@ -619,7 +989,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[nN][eE][wW][sS][uU][pP][eE][rR][iI][oO][rR]"
+            "value": "[nN](\\r?\\n )?[eE](\\r?\\n )?[wW](\\r?\\n )?[sS](\\r?\\n )?[uU](\\r?\\n )?[pP](\\r?\\n )?[eE](\\r?\\n )?[rR](\\r?\\n )?[iI](\\r?\\n )?[oO](\\r?\\n )?[rR]"
           },
           "named": false,
           "value": "newsuperior"
@@ -656,7 +1026,12 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": ":(\\r?\\n )?:"
+                  },
+                  "named": false,
                   "value": "::"
                 },
                 {
@@ -692,7 +1067,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[cC][hH][aA][nN][gG][eE][tT][yY][pP][eE]"
+            "value": "[cC](\\r?\\n )?[hH](\\r?\\n )?[aA](\\r?\\n )?[nN](\\r?\\n )?[gG](\\r?\\n )?[eE](\\r?\\n )?[tT](\\r?\\n )?[yY](\\r?\\n )?[pP](\\r?\\n )?[eE]"
           },
           "named": false,
           "value": "changetype"
@@ -705,7 +1080,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[mM][oO][dD][iI][fF][yY]"
+            "value": "[mM](\\r?\\n )?[oO](\\r?\\n )?[dD](\\r?\\n )?[iI](\\r?\\n )?[fF](\\r?\\n )?[yY]"
           },
           "named": false,
           "value": "modify"
@@ -770,7 +1145,7 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "PATTERN",
-                  "value": "[aA][dD][dD]"
+                  "value": "[aA](\\r?\\n )?[dD](\\r?\\n )?[dD]"
                 },
                 "named": false,
                 "value": "add"
@@ -779,7 +1154,7 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "PATTERN",
-                  "value": "[dD][eE][lL][eE][tT][eE]"
+                  "value": "[dD](\\r?\\n )?[eE](\\r?\\n )?[lL](\\r?\\n )?[eE](\\r?\\n )?[tT](\\r?\\n )?[eE]"
                 },
                 "named": false,
                 "value": "delete"
@@ -788,7 +1163,7 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "PATTERN",
-                  "value": "[rR][eE][pP][lL][aA][cC][eE]"
+                  "value": "[rR](\\r?\\n )?[eE](\\r?\\n )?[pP](\\r?\\n )?[lL](\\r?\\n )?[aA](\\r?\\n )?[cC](\\r?\\n )?[eE]"
                 },
                 "named": false,
                 "value": "replace"
@@ -797,7 +1172,7 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "PATTERN",
-                  "value": "[iI][nN][cC][rR][eE][mM][eE][nN][tT]"
+                  "value": "[iI](\\r?\\n )?[nN](\\r?\\n )?[cC](\\r?\\n )?[rR](\\r?\\n )?[eE](\\r?\\n )?[mM](\\r?\\n )?[eE](\\r?\\n )?[nN](\\r?\\n )?[tT]"
                 },
                 "named": false,
                 "value": "increment"
@@ -860,28 +1235,33 @@
       ]
     },
     "attribute_type": {
-      "type": "TOKEN",
-      "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "PATTERN",
-            "value": "[A-Za-z][A-Za-z0-9_-]*"
-          },
-          {
-            "type": "PATTERN",
-            "value": "\\d+(\\.\\d+)*"
-          }
-        ]
-      }
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_numeric_oid"
+        }
+      ]
+    },
+    "_identifier": {
+      "type": "PATTERN",
+      "value": "[A-Za-z]((\\r?\\n )?[A-Za-z0-9_-])*"
+    },
+    "_numeric_oid": {
+      "type": "PATTERN",
+      "value": "[0-9]((\\r?\\n )?[0-9])*((\\r?\\n )?\\.(\\r?\\n )?[0-9]((\\r?\\n )?[0-9])*)*"
     },
     "option": {
       "type": "PATTERN",
-      "value": "[A-Za-z0-9_-]+"
+      "value": "[A-Za-z0-9_-]((\\r?\\n )?[A-Za-z0-9_-])*"
     },
     "oid": {
-      "type": "PATTERN",
-      "value": "\\d+(\\.\\d+)*"
+      "type": "SYMBOL",
+      "name": "_numeric_oid"
     },
     "distinguished_name": {
       "type": "SEQ",
@@ -1031,37 +1411,16 @@
       "value": "([^,;+\\\\\"\\r\\n]|\\r?\\n )+"
     },
     "escape_sequence": {
-      "type": "TOKEN",
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "\\"
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "PATTERN",
-                "value": "[0-9a-fA-F]{2}"
-              },
-              {
-                "type": "PATTERN",
-                "value": "[^\\r\\n]"
-              }
-            ]
-          }
-        ]
-      }
+      "type": "PATTERN",
+      "value": "\\\\(\\r?\\n )?([0-9a-fA-F](\\r?\\n )?[0-9a-fA-F]|[^\\r\\n])"
     },
     "hex_string": {
       "type": "PATTERN",
-      "value": "#([0-9a-fA-F]{2})+"
+      "value": "#((\\r?\\n )?[0-9a-fA-F](\\r?\\n )?[0-9a-fA-F])+"
     },
     "quoted_string": {
       "type": "PATTERN",
-      "value": "\"([^\"\\\\\\r\\n]|\\\\[^\\r\\n])*\""
+      "value": "\"([^\"\\\\\\r\\n]|\\\\[^\\r\\n]|\\r?\\n )*\""
     },
     "value": {
       "type": "PATTERN",
@@ -1074,6 +1433,706 @@
     "url": {
       "type": "PATTERN",
       "value": "[^\\r\\n \\t]([^\\r\\n]|\\r?\\n )*"
+    },
+    "schema_definition": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "FIELD",
+          "name": "oid",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_schema_oid"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "schema_element"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "schema_element": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "keyword",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[nN](\\r?\\n )?[aA](\\r?\\n )?[mM](\\r?\\n )?[eE]"
+                },
+                "named": false,
+                "value": "NAME"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "value",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_qdstrings"
+              }
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "keyword",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[dD](\\r?\\n )?[eE](\\r?\\n )?[sS](\\r?\\n )?[cC]"
+                },
+                "named": false,
+                "value": "DESC"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "value",
+              "content": {
+                "type": "SYMBOL",
+                "name": "qdstring"
+              }
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "keyword",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[sS](\\r?\\n )?[uU](\\r?\\n )?[pP]"
+                    },
+                    "named": false,
+                    "value": "SUP"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[mM](\\r?\\n )?[uU](\\r?\\n )?[sS](\\r?\\n )?[tT]"
+                    },
+                    "named": false,
+                    "value": "MUST"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[mM](\\r?\\n )?[aA](\\r?\\n )?[yY]"
+                    },
+                    "named": false,
+                    "value": "MAY"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[aA](\\r?\\n )?[pP](\\r?\\n )?[pP](\\r?\\n )?[lL](\\r?\\n )?[iI](\\r?\\n )?[eE](\\r?\\n )?[sS]"
+                    },
+                    "named": false,
+                    "value": "APPLIES"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[aA](\\r?\\n )?[uU](\\r?\\n )?[xX]"
+                    },
+                    "named": false,
+                    "value": "AUX"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[nN](\\r?\\n )?[oO](\\r?\\n )?[tT]"
+                    },
+                    "named": false,
+                    "value": "NOT"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "value",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_oids"
+              }
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "keyword",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[eE](\\r?\\n )?[qQ](\\r?\\n )?[uU](\\r?\\n )?[aA](\\r?\\n )?[lL](\\r?\\n )?[iI](\\r?\\n )?[tT](\\r?\\n )?[yY]"
+                    },
+                    "named": false,
+                    "value": "EQUALITY"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[oO](\\r?\\n )?[rR](\\r?\\n )?[dD](\\r?\\n )?[eE](\\r?\\n )?[rR](\\r?\\n )?[iI](\\r?\\n )?[nN](\\r?\\n )?[gG]"
+                    },
+                    "named": false,
+                    "value": "ORDERING"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[sS](\\r?\\n )?[uU](\\r?\\n )?[bB](\\r?\\n )?[sS](\\r?\\n )?[tT](\\r?\\n )?[rR]"
+                    },
+                    "named": false,
+                    "value": "SUBSTR"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[fF](\\r?\\n )?[oO](\\r?\\n )?[rR](\\r?\\n )?[mM]"
+                    },
+                    "named": false,
+                    "value": "FORM"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "[oO](\\r?\\n )?[cC]"
+                    },
+                    "named": false,
+                    "value": "OC"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "value",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_schema_oid"
+              }
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "keyword",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[sS](\\r?\\n )?[yY](\\r?\\n )?[nN](\\r?\\n )?[tT](\\r?\\n )?[aA](\\r?\\n )?[xX]"
+                },
+                "named": false,
+                "value": "SYNTAX"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "value",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_schema_oid"
+              }
+            },
+            {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "{"
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "length",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "syntax_length"
+                      }
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "}"
+                    }
+                  ]
+                },
+                {
+                  "type": "BLANK"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "keyword",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[uU](\\r?\\n )?[sS](\\r?\\n )?[aA](\\r?\\n )?[gG](\\r?\\n )?[eE]"
+                },
+                "named": false,
+                "value": "USAGE"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "value",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_identifier"
+                },
+                "named": true,
+                "value": "usage"
+              }
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "keyword",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[oO](\\r?\\n )?[bB](\\r?\\n )?[sS](\\r?\\n )?[oO](\\r?\\n )?[lL](\\r?\\n )?[eE](\\r?\\n )?[tT](\\r?\\n )?[eE]"
+                },
+                "named": false,
+                "value": "OBSOLETE"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[sS](\\r?\\n )?[iI](\\r?\\n )?[nN](\\r?\\n )?[gG](\\r?\\n )?[lL](\\r?\\n )?[eE](\\r?\\n )?-(\\r?\\n )?[vV](\\r?\\n )?[aA](\\r?\\n )?[lL](\\r?\\n )?[uU](\\r?\\n )?[eE]"
+                },
+                "named": false,
+                "value": "SINGLE-VALUE"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[cC](\\r?\\n )?[oO](\\r?\\n )?[lL](\\r?\\n )?[lL](\\r?\\n )?[eE](\\r?\\n )?[cC](\\r?\\n )?[tT](\\r?\\n )?[iI](\\r?\\n )?[vV](\\r?\\n )?[eE]"
+                },
+                "named": false,
+                "value": "COLLECTIVE"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[nN](\\r?\\n )?[oO](\\r?\\n )?-(\\r?\\n )?[uU](\\r?\\n )?[sS](\\r?\\n )?[eE](\\r?\\n )?[rR](\\r?\\n )?-(\\r?\\n )?[mM](\\r?\\n )?[oO](\\r?\\n )?[dD](\\r?\\n )?[iI](\\r?\\n )?[fF](\\r?\\n )?[iI](\\r?\\n )?[cC](\\r?\\n )?[aA](\\r?\\n )?[tT](\\r?\\n )?[iI](\\r?\\n )?[oO](\\r?\\n )?[nN]"
+                },
+                "named": false,
+                "value": "NO-USER-MODIFICATION"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[aA](\\r?\\n )?[bB](\\r?\\n )?[sS](\\r?\\n )?[tT](\\r?\\n )?[rR](\\r?\\n )?[aA](\\r?\\n )?[cC](\\r?\\n )?[tT]"
+                },
+                "named": false,
+                "value": "ABSTRACT"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[sS](\\r?\\n )?[tT](\\r?\\n )?[rR](\\r?\\n )?[uU](\\r?\\n )?[cC](\\r?\\n )?[tT](\\r?\\n )?[uU](\\r?\\n )?[rR](\\r?\\n )?[aA](\\r?\\n )?[lL]"
+                },
+                "named": false,
+                "value": "STRUCTURAL"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[aA](\\r?\\n )?[uU](\\r?\\n )?[xX](\\r?\\n )?[iI](\\r?\\n )?[lL](\\r?\\n )?[iI](\\r?\\n )?[aA](\\r?\\n )?[rR](\\r?\\n )?[yY]"
+                },
+                "named": false,
+                "value": "AUXILIARY"
+              }
+            ]
+          }
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "keyword",
+              "content": {
+                "type": "SYMBOL",
+                "name": "extension_name"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "value",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_qdstrings"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "extension_name": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "PATTERN",
+          "value": "[xX](\\r?\\n )?-(\\r?\\n )?[A-Za-z_-]((\\r?\\n )?[A-Za-z_-])*"
+        }
+      }
+    },
+    "_schema_oid": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "oid"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_identifier"
+          },
+          "named": true,
+          "value": "descr"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "oid_macro"
+        }
+      ]
+    },
+    "oid_macro": {
+      "type": "PATTERN",
+      "value": "[A-Za-z]((\\r?\\n )?[A-Za-z0-9_-])*(\\r?\\n )?:(\\r?\\n )?[0-9]((\\r?\\n )?[0-9])*((\\r?\\n )?\\.(\\r?\\n )?[0-9]((\\r?\\n )?[0-9])*)*"
+    },
+    "_oids": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_schema_oid"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "oid_list"
+        }
+      ]
+    },
+    "oid_list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_schema_oid"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "STRING",
+                            "value": "$"
+                          },
+                          {
+                            "type": "BLANK"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_schema_oid"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "_qdstrings": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "qdstring"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "qdstring_list"
+        }
+      ]
+    },
+    "qdstring_list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "qdstring"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "qdstring": {
+      "type": "PATTERN",
+      "value": "'([^'\\\\\\r\\n]|\\\\[^\\r\\n]|\\r?\\n )*'"
+    },
+    "syntax_length": {
+      "type": "PATTERN",
+      "value": "[0-9]((\\r?\\n )?[0-9])*"
+    },
+    "_schema_file": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_schema_statement"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_schema_statement"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_blank_line"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_schema_statement": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "schema_directive"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "object_identifier_macro"
+        }
+      ]
+    },
+    "schema_directive": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "kind",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[aA](\\r?\\n )?[tT](\\r?\\n )?[tT](\\r?\\n )?[rR](\\r?\\n )?[iI](\\r?\\n )?[bB](\\r?\\n )?[uU](\\r?\\n )?[tT](\\r?\\n )?[eE](\\r?\\n )?[tT](\\r?\\n )?[yY](\\r?\\n )?[pP](\\r?\\n )?[eE]"
+                },
+                "named": false,
+                "value": "attributetype"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[oO](\\r?\\n )?[bB](\\r?\\n )?[jJ](\\r?\\n )?[eE](\\r?\\n )?[cC](\\r?\\n )?[tT](\\r?\\n )?[cC](\\r?\\n )?[lL](\\r?\\n )?[aA](\\r?\\n )?[sS](\\r?\\n )?[sS]"
+                },
+                "named": false,
+                "value": "objectclass"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[lL](\\r?\\n )?[dD](\\r?\\n )?[aA](\\r?\\n )?[pP](\\r?\\n )?[sS](\\r?\\n )?[yY](\\r?\\n )?[nN](\\r?\\n )?[tT](\\r?\\n )?[aA](\\r?\\n )?[xX]"
+                },
+                "named": false,
+                "value": "ldapsyntax"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
+                  "value": "[dD](\\r?\\n )?[iI](\\r?\\n )?[tT](\\r?\\n )?[cC](\\r?\\n )?[oO](\\r?\\n )?[nN](\\r?\\n )?[tT](\\r?\\n )?[eE](\\r?\\n )?[nN](\\r?\\n )?[tT](\\r?\\n )?[rR](\\r?\\n )?[uU](\\r?\\n )?[lL](\\r?\\n )?[eE]"
+                },
+                "named": false,
+                "value": "ditcontentrule"
+              }
+            ]
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "definition",
+          "content": {
+            "type": "SYMBOL",
+            "name": "schema_definition"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_eol"
+        }
+      ]
+    },
+    "object_identifier_macro": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "PATTERN",
+            "value": "[oO](\\r?\\n )?[bB](\\r?\\n )?[jJ](\\r?\\n )?[eE](\\r?\\n )?[cC](\\r?\\n )?[tT](\\r?\\n )?[iI](\\r?\\n )?[dD](\\r?\\n )?[eE](\\r?\\n )?[nN](\\r?\\n )?[tT](\\r?\\n )?[iI](\\r?\\n )?[fF](\\r?\\n )?[iI](\\r?\\n )?[eE](\\r?\\n )?[rR]"
+          },
+          "named": false,
+          "value": "objectidentifier"
+        },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_identifier"
+            },
+            "named": true,
+            "value": "descr"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "oid",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "oid"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "oid_macro"
+              }
+            ]
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_eol"
+        }
+      ]
     }
   },
   "extras": [
@@ -1088,6 +2147,10 @@
     {
       "type": "SYMBOL",
       "name": "comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_continuation"
     }
   ],
   "conflicts": [],
@@ -1104,6 +2167,10 @@
     {
       "type": "SYMBOL",
       "name": "comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_continuation"
     },
     {
       "type": "SYMBOL",

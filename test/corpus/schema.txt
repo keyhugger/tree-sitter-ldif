@@ -1,0 +1,373 @@
+================================================================================
+Attribute type definition
+================================================================================
+dn: cn=Subschema
+attributeTypes: ( 2.5.4.3 NAME ( 'cn' 'commonName' ) DESC 'RFC4519: common name(s) for which the entity is known by' SUP name EQUALITY caseIgnoreMatch SUBSTR caseIgnoreSubstringsMatch SYNTAX 1.3.6.1.4.1.1466.115.121.1.15{32768} )
+--------------------------------------------------------------------------------
+
+(source_file
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (schema_definition
+        oid: (oid)
+        (schema_element
+          value: (qdstring_list
+            (qdstring)
+            (qdstring)))
+        (schema_element
+          value: (qdstring))
+        (schema_element
+          value: (descr))
+        (schema_element
+          value: (descr))
+        (schema_element
+          value: (descr))
+        (schema_element
+          value: (oid)
+          length: (syntax_length))))))
+
+================================================================================
+Operational attribute type with flags and usage
+================================================================================
+dn: cn=Subschema
+attributeTypes: ( 2.5.18.1 NAME 'createTimestamp' EQUALITY generalizedTimeMatch ORDERING generalizedTimeOrderingMatch SYNTAX 1.3.6.1.4.1.1466.115.121.1.24 SINGLE-VALUE NO-USER-MODIFICATION USAGE directoryOperation )
+--------------------------------------------------------------------------------
+
+(source_file
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (schema_definition
+        oid: (oid)
+        (schema_element
+          value: (qdstring))
+        (schema_element
+          value: (descr))
+        (schema_element
+          value: (descr))
+        (schema_element
+          value: (oid))
+        (schema_element)
+        (schema_element)
+        (schema_element
+          value: (usage))))))
+
+================================================================================
+Object class definition
+================================================================================
+dn: cn=Subschema
+objectClasses: ( 2.5.6.6 NAME 'person' DESC 'RFC2256: a person' SUP top STRUCTURAL MUST ( sn $ cn ) MAY ( userPassword $ telephoneNumber ) X-ORIGIN 'RFC 4519' )
+--------------------------------------------------------------------------------
+
+(source_file
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (schema_definition
+        oid: (oid)
+        (schema_element
+          value: (qdstring))
+        (schema_element
+          value: (qdstring))
+        (schema_element
+          value: (descr))
+        (schema_element)
+        (schema_element
+          value: (oid_list
+            (descr)
+            (descr)))
+        (schema_element
+          value: (oid_list
+            (descr)
+            (descr)))
+        (schema_element
+          keyword: (extension_name)
+          value: (qdstring))))))
+
+================================================================================
+Syntaxes, matching rules and matching rule uses
+================================================================================
+dn: cn=Subschema
+ldapSyntaxes: ( 1.3.6.1.4.1.1466.115.121.1.4 DESC 'Audio' X-NOT-HUMAN-READABLE 'TRUE' )
+matchingRules: ( 2.5.13.2 NAME 'caseIgnoreMatch' SYNTAX 1.3.6.1.4.1.1466.115.121.1.15 )
+matchingRuleUse: ( 2.5.13.11 NAME 'caseIgnoreListMatch' APPLIES ( postalAddress $ homePostalAddress ) )
+--------------------------------------------------------------------------------
+
+(source_file
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (schema_definition
+        oid: (oid)
+        (schema_element
+          value: (qdstring))
+        (schema_element
+          keyword: (extension_name)
+          value: (qdstring))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (schema_definition
+        oid: (oid)
+        (schema_element
+          value: (qdstring))
+        (schema_element
+          value: (oid))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (schema_definition
+        oid: (oid)
+        (schema_element
+          value: (qdstring))
+        (schema_element
+          value: (oid_list
+            (descr)
+            (descr)))))))
+
+================================================================================
+DIT content rules, DIT structure rules and name forms
+================================================================================
+dn: cn=Subschema
+dITContentRules: ( 2.5.6.6 NAME 'personRule' AUX ( posixAccount $ shadowAccount ) NOT x121Address )
+dITStructureRules: ( 2 NAME 'personStructure' FORM personForm SUP ( 1 3 ) )
+nameForms: ( 1.3.6.1.4.1.99999.3 NAME 'personForm' OC person MUST cn )
+--------------------------------------------------------------------------------
+
+(source_file
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (schema_definition
+        oid: (oid)
+        (schema_element
+          value: (qdstring))
+        (schema_element
+          value: (oid_list
+            (descr)
+            (descr)))
+        (schema_element
+          value: (descr))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (schema_definition
+        oid: (oid)
+        (schema_element
+          value: (qdstring))
+        (schema_element
+          value: (descr))
+        (schema_element
+          value: (oid_list
+            (oid)
+            (oid)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (schema_definition
+        oid: (oid)
+        (schema_element
+          value: (qdstring))
+        (schema_element
+          value: (descr))
+        (schema_element
+          value: (descr))))))
+
+================================================================================
+OpenLDAP cn=config schema with ordered index and folds inside words
+================================================================================
+dn: cn={0}core,cn=schema,cn=config
+objectClass: olcSchemaConfig
+cn: {0}core
+olcAttributeTypes: {0}( 2.5.4.2 NAME 'knowledgeInformation' DESC 'RFC2256: k
+ nowledge information' EQUALITY caseIgnoreMatch SYNTAX 1.3.6.1.4.1.1466.115.1
+ 21.1.15{32768} )
+olcObjectClasses: {1}( OLcfgGlOc:1 NAME 'olcConfig' ABSTRACT SUP top AUXILI
+ ARY )
+--------------------------------------------------------------------------------
+
+(source_file
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (value))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (value))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      index: (ordered_index)
+      value: (schema_definition
+        oid: (oid)
+        (schema_element
+          value: (qdstring))
+        (schema_element
+          value: (qdstring))
+        (schema_element
+          value: (descr))
+        (schema_element
+          value: (oid)
+          length: (syntax_length))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      index: (ordered_index)
+      value: (schema_definition
+        oid: (oid_macro)
+        (schema_element
+          value: (qdstring))
+        (schema_element)
+        (schema_element
+          value: (descr))
+        (schema_element)))))
+
+================================================================================
+Schema change record
+================================================================================
+dn: cn=schema
+changetype: modify
+add: attributeTypes
+attributeTypes: ( 1.3.6.1.4.1.99999.1 NAME 'example' SYNTAX 1.3.6.1.4.1.1466.115.121.1.15 SINGLE-VALUE )
+-
+delete: objectClasses
+objectClasses:: KCAxLjIuMyBOQU1FICd4JyAp
+-
+--------------------------------------------------------------------------------
+
+(source_file
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_modify
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        (attrval_spec
+          attribute: (attribute_description
+            type: (attribute_type))
+          value: (schema_definition
+            oid: (oid)
+            (schema_element
+              value: (qdstring))
+            (schema_element
+              value: (oid))
+            (schema_element))))
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        (attrval_spec
+          attribute: (attribute_description
+            type: (attribute_type))
+          value: (base64_string))))))
+
+================================================================================
+Schema attribute with a value that is not a definition
+================================================================================
+dn: cn=a
+objectClasses: top
+attributeTypes;binary:
+--------------------------------------------------------------------------------
+
+(source_file
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (value))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type)
+        (option)))))
+
+================================================================================
+Keywords are not special in plain attributes
+================================================================================
+dn: cn=a
+name: NAME
+sup: SUP
+objectClass: top
+--------------------------------------------------------------------------------
+
+(source_file
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (value))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (value))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (value))))

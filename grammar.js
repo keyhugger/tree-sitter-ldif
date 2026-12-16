@@ -10,6 +10,12 @@
  *              https://datatracker.ietf.org/doc/html/rfc4514
  *   RFC 4525 - Modify-Increment Extension (`increment:` mod-spec)
  *              https://datatracker.ietf.org/doc/html/rfc4525
+ *   RFC 4512 - Directory Information Models, section 4.1 (schema
+ *              definitions such as `attributeTypes: ( 2.5.4.3 NAME 'cn' ... )`)
+ *              https://datatracker.ietf.org/doc/html/rfc4512
+ *
+ * Besides LDIF, the grammar also reads OpenLDAP `.schema` files
+ * (`attributetype ( ... )`, `objectclass ( ... )`, `objectidentifier ...`).
  *
  * LDIF is line oriented, so newlines are significant. Line handling is done
  * by the external scanner in `src/scanner.c`:
@@ -19,10 +25,14 @@
  *   - `_blank_line`  an empty (or whitespace only) line, which separates
  *                    records;
  *   - `comment`      a line starting with `#` in column 0, including its
- *                    folded continuation lines and its line break.
+ *                    folded continuation lines and its line break;
+ *   - `_continuation` a line break inside an OpenLDAP `.schema` definition
+ *                    (followed by an indented line or a comment line).
  *
- * Folded lines (a line break followed by one space) are treated as
- * whitespace between tokens and are also accepted inside values.
+ * Folded lines (a line break followed by one space) may split the text
+ * anywhere, even in the middle of a word: ldapsearch and slapcat fold at
+ * column 76. A fold between tokens is whitespace, and every token accepts a
+ * fold between any two of its characters (see `FOLD_IN`).
  */
 
 /// <reference types="tree-sitter-cli/dsl" />
@@ -30,6 +40,34 @@
 
 // A line break followed by one space: RFC 2849 line folding.
 const FOLD = /\r?\n /;
+
+// An optional fold, to put between the characters of a token.
+const FOLD_IN = String.raw`(\r?\n )?`;
+
+/**
+ * A token of one or more characters matching the character class `cls`
+ * (written without brackets), with optional folds between them.
+ *
+ * @param {string} first class of the first character
+ * @param {string} [rest] class of the other characters (default: `first`)
+ */
+function foldedRun(first, rest = first) {
+  return `[${first}](${FOLD_IN}[${rest}])*`;
+}
+
+// Regex sources of tokens that are shared by several rules.
+const IDENTIFIER = foldedRun('A-Za-z', 'A-Za-z0-9_-');
+const DIGITS = foldedRun('0-9');
+const NUMERIC_OID = `${DIGITS}(${FOLD_IN}\\.${FOLD_IN}${DIGITS})*`;
+
+/**
+ * Escape the regex metacharacters of a single character.
+ *
+ * @param {string} c
+ */
+function escapeChar(c) {
+  return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 /**
  * Build a case-insensitive keyword. ABNF string literals (as used in RFC 2849)
@@ -40,10 +78,62 @@ const FOLD = /\r?\n /;
 function keyword(word) {
   const pattern = word
     .split('')
-    .map((c) => (/[a-z]/i.test(c) ? `[${c.toLowerCase()}${c.toUpperCase()}]` : c))
-    .join('');
+    .map((c) => (/[a-z]/i.test(c) ? `[${c.toLowerCase()}${c.toUpperCase()}]` : escapeChar(c)))
+    .join(FOLD_IN);
   return alias(new RegExp(pattern), word);
 }
+
+/**
+ * A punctuation token of several characters, which may be folded.
+ *
+ * @param {string} text
+ */
+function punctuation(text) {
+  return alias(
+    new RegExp(text.split('').map(escapeChar).join(FOLD_IN)),
+    text,
+  );
+}
+
+// Attributes whose values are RFC 4512 schema definitions: the subschema
+// attributes of RFC 4512 and their OpenLDAP cn=config counterparts.
+const SCHEMA_ATTRIBUTES = [
+  'attributeTypes',
+  'objectClasses',
+  'ldapSyntaxes',
+  'matchingRules',
+  'matchingRuleUse',
+  'dITContentRules',
+  'dITStructureRules',
+  'nameForms',
+  'olcAttributeTypes',
+  'olcObjectClasses',
+  'olcLdapSyntaxes',
+  'olcDitContentRules',
+];
+
+// OpenLDAP `.schema` file directives that take a schema definition.
+const SCHEMA_DIRECTIVES = [
+  'attributetype',
+  'objectclass',
+  'ldapsyntax',
+  'ditcontentrule',
+];
+
+// Schema definition keywords followed by a list of OIDs.
+const OIDS_KEYWORDS = ['SUP', 'MUST', 'MAY', 'APPLIES', 'AUX', 'NOT'];
+// Schema definition keywords followed by a single OID.
+const OID_KEYWORDS = ['EQUALITY', 'ORDERING', 'SUBSTR', 'FORM', 'OC'];
+// Schema definition keywords without a value.
+const FLAG_KEYWORDS = [
+  'OBSOLETE',
+  'SINGLE-VALUE',
+  'COLLECTIVE',
+  'NO-USER-MODIFICATION',
+  'ABSTRACT',
+  'STRUCTURAL',
+  'AUXILIARY',
+];
 
 /**
  * A sequence of `rule` separated by `separator`.
@@ -62,30 +152,40 @@ export default grammar({
     $._eol,
     $._blank_line,
     $.comment,
+    $._continuation,
     // Never produced; only used to detect error recovery in the scanner.
     $._error_sentinel,
   ],
 
-  extras: ($) => [/[ \t]/, FOLD, $.comment],
+  extras: ($) => [/[ \t]/, FOLD, $.comment, $._continuation],
 
-  word: ($) => $.attribute_type,
+  word: ($) => $._identifier,
 
   rules: {
     // ldif-file = ldif-content / ldif-changes
     //
     // Content records and change records may be mixed: real world files do
     // this, and it keeps the grammar error tolerant.
+    //
+    // A file is either LDIF or an OpenLDAP `.schema` file. Keeping the two
+    // apart means that `objectclass` is a keyword only in `.schema` files and
+    // stays an attribute name in LDIF.
     source_file: ($) =>
+      seq(repeat($._blank_line), optional(choice($._ldif, $._schema_file))),
+
+    _ldif: ($) =>
       seq(
-        optional($.version_spec),
-        repeat(choice($.content_record, $.change_record, $._blank_line)),
+        choice($.version_spec, $._record),
+        repeat(choice($._record, $._blank_line)),
       ),
+
+    _record: ($) => choice($.content_record, $.change_record),
 
     // version-spec = "version:" FILL version-number
     version_spec: ($) =>
       seq(keyword('version'), ':', field('version', $.version_number), $._eol),
 
-    version_number: (_) => /\d+/,
+    version_number: (_) => new RegExp(DIGITS),
 
     // ldif-attrval-record = dn-spec SEP 1*attrval-spec
     content_record: ($) => seq($.dn_spec, repeat1($.attrval_spec)),
@@ -108,7 +208,7 @@ export default grammar({
         keyword('dn'),
         choice(
           seq(':', optional(field('dn', $.distinguished_name))),
-          seq('::', optional(field('dn', $.base64_string))),
+          seq(punctuation('::'), optional(field('dn', $.base64_string))),
         ),
         $._eol,
       ),
@@ -128,8 +228,54 @@ export default grammar({
     criticality: (_) => choice(keyword('true'), keyword('false')),
 
     // attrval-spec = AttributeDescription value-spec SEP
+    //
+    // The values of schema attributes (`attributeTypes`, `objectClasses`, ...)
+    // are parsed as schema definitions.
     attrval_spec: ($) =>
-      seq(field('attribute', $.attribute_description), $._value_spec, $._eol),
+      choice(
+        seq(field('attribute', $.attribute_description), $._value_spec, $._eol),
+        seq(
+          field(
+            'attribute',
+            alias($._schema_attribute_description, $.attribute_description),
+          ),
+          $._schema_value_spec,
+          $._eol,
+        ),
+      ),
+
+    _schema_attribute_description: ($) =>
+      seq(
+        field('type', alias($._schema_attribute_name, $.attribute_type)),
+        repeat(seq(';', $.option)),
+      ),
+
+    _schema_attribute_name: (_) => choice(...SCHEMA_ATTRIBUTES.map(keyword)),
+
+    _schema_value_spec: ($) =>
+      choice(
+        seq(
+          ':',
+          optional(
+            choice(
+              seq(
+                optional(field('index', $.ordered_index)),
+                field('value', $.schema_definition),
+              ),
+              // Anything that is not a definition is kept as a plain value.
+              field('value', alias($._non_schema_value, $.value)),
+            ),
+          ),
+        ),
+        seq(punctuation('::'), optional(field('value', $.base64_string))),
+        seq(punctuation(':<'), field('value', $.url)),
+      ),
+
+    _non_schema_value: (_) => /[^\r\n \t({]([^\r\n]|\r?\n )*/,
+
+    // OpenLDAP X-ORDERED index: `olcAttributeTypes: {0}( ... )`
+    ordered_index: (_) =>
+      new RegExp(`\\{${FOLD_IN}${DIGITS}${FOLD_IN}\\}`),
 
     // value-spec = ":" (FILL 0*1(SAFE-STRING) /
     //                   ":" FILL (BASE64-STRING) /
@@ -137,8 +283,8 @@ export default grammar({
     _value_spec: ($) =>
       choice(
         seq(':', optional(field('value', $.value))),
-        seq('::', optional(field('value', $.base64_string))),
-        seq(':<', field('value', $.url)),
+        seq(punctuation('::'), optional(field('value', $.base64_string))),
+        seq(punctuation(':<'), field('value', $.url)),
       ),
 
     // changerecord = "changetype:" FILL
@@ -179,7 +325,7 @@ export default grammar({
         keyword('newrdn'),
         choice(
           seq(':', field('rdn', $.relative_distinguished_name)),
-          seq('::', field('rdn', $.base64_string)),
+          seq(punctuation('::'), field('rdn', $.base64_string)),
         ),
         $._eol,
       ),
@@ -194,7 +340,7 @@ export default grammar({
         keyword('newsuperior'),
         choice(
           seq(':', optional(field('dn', $.distinguished_name))),
-          seq('::', optional(field('dn', $.base64_string))),
+          seq(punctuation('::'), optional(field('dn', $.base64_string))),
         ),
         $._eol,
       ),
@@ -244,14 +390,18 @@ export default grammar({
     // AttributeType = ldap-oid / (ALPHA *(attr-type-chars))
     //
     // Underscores are not allowed by the RFC but are used by some servers.
-    attribute_type: (_) =>
-      token(choice(/[A-Za-z][A-Za-z0-9_-]*/, /\d+(\.\d+)*/)),
+    attribute_type: ($) => choice($._identifier, $._numeric_oid),
+
+    // The word token: keywords are recognised by matching it.
+    _identifier: (_) => new RegExp(IDENTIFIER),
+
+    _numeric_oid: (_) => new RegExp(NUMERIC_OID),
 
     // option = 1*opt-char
-    option: (_) => /[A-Za-z0-9_-]+/,
+    option: (_) => new RegExp(foldedRun('A-Za-z0-9_-')),
 
     // ldap-oid = 1*DIGIT 0*1("." 1*DIGIT)  (in practice: any dotted OID)
-    oid: (_) => /\d+(\.\d+)*/,
+    oid: ($) => $._numeric_oid,
 
     // ---------------------------------------------------------------------
     // Distinguished names (RFC 4514, with the RFC 2253 `;` separator)
@@ -285,13 +435,17 @@ export default grammar({
     _dn_chars: (_) => /([^,;+\\"\r\n]|\r?\n )+/,
 
     // pair = ESC ( ESC / special / hexpair )
-    escape_sequence: (_) => token(seq('\\', choice(/[0-9a-fA-F]{2}/, /[^\r\n]/))),
+    escape_sequence: (_) =>
+      new RegExp(
+        `\\\\${FOLD_IN}([0-9a-fA-F]${FOLD_IN}[0-9a-fA-F]|[^\\r\\n])`,
+      ),
 
     // hexstring = SHARP 1*hexpair
-    hex_string: (_) => /#([0-9a-fA-F]{2})+/,
+    hex_string: (_) =>
+      new RegExp(`#(${FOLD_IN}[0-9a-fA-F]${FOLD_IN}[0-9a-fA-F])+`),
 
     // Legacy RFC 1779 / RFC 2253 quoted value.
-    quoted_string: (_) => /"([^"\\\r\n]|\\[^\r\n])*"/,
+    quoted_string: (_) => /"([^"\\\r\n]|\\[^\r\n]|\r?\n )*"/,
 
     // ---------------------------------------------------------------------
     // Values
@@ -305,5 +459,123 @@ export default grammar({
 
     // url = <a Uniform Resource Locator, as defined in RFC 3986>
     url: (_) => /[^\r\n \t]([^\r\n]|\r?\n )*/,
+
+    // ---------------------------------------------------------------------
+    // Schema definitions (RFC 4512, section 4.1)
+    // ---------------------------------------------------------------------
+
+    // AttributeTypeDescription = LPAREN WSP numericoid [ SP "NAME" SP qdescrs ]
+    //   [ SP "DESC" SP qdstring ] ... extensions WSP RPAREN
+    //
+    // One rule covers all kinds of definition (attribute types, object
+    // classes, syntaxes, matching rules, matching rule uses, DIT content
+    // rules, DIT structure rules and name forms). Which elements a kind
+    // allows is not checked.
+    schema_definition: ($) =>
+      seq(
+        '(',
+        field('oid', $._schema_oid),
+        repeat($.schema_element),
+        ')',
+      ),
+
+    schema_element: ($) =>
+      choice(
+        // NAME qdescrs
+        seq(field('keyword', keyword('NAME')), field('value', $._qdstrings)),
+        // DESC qdstring
+        seq(field('keyword', keyword('DESC')), field('value', $.qdstring)),
+        // SUP / MUST / MAY / APPLIES / AUX / NOT oids
+        seq(
+          field('keyword', choice(...OIDS_KEYWORDS.map(keyword))),
+          field('value', $._oids),
+        ),
+        // EQUALITY / ORDERING / SUBSTR / FORM oid
+        seq(
+          field('keyword', choice(...OID_KEYWORDS.map(keyword))),
+          field('value', $._schema_oid),
+        ),
+        // SYNTAX noidlen
+        seq(
+          field('keyword', keyword('SYNTAX')),
+          field('value', $._schema_oid),
+          optional(seq('{', field('length', $.syntax_length), '}')),
+        ),
+        // USAGE usage
+        seq(
+          field('keyword', keyword('USAGE')),
+          field('value', alias($._identifier, $.usage)),
+        ),
+        // OBSOLETE, SINGLE-VALUE, ABSTRACT, ...
+        field('keyword', choice(...FLAG_KEYWORDS.map(keyword))),
+        // extension = SP xstring SP qdstrings, e.g. X-ORIGIN 'RFC 4519'
+        seq(field('keyword', $.extension_name), field('value', $._qdstrings)),
+      ),
+
+    // xstring = "X" HYPHEN 1*( ALPHA / HYPHEN / USCORE )
+    //
+    // The precedence makes `X-ORIGIN` an extension name rather than a word.
+    extension_name: (_) =>
+      token(prec(1, new RegExp(`[xX]${FOLD_IN}-${FOLD_IN}${foldedRun('A-Za-z_-')}`))),
+
+    // oid = descr / numericoid, plus OpenLDAP OID macros (`OLcfgAt:1.2`).
+    _schema_oid: ($) =>
+      choice($.oid, alias($._identifier, $.descr), $.oid_macro),
+
+    oid_macro: (_) =>
+      new RegExp(`${IDENTIFIER}${FOLD_IN}:${FOLD_IN}${NUMERIC_OID}`),
+
+    // oids = oid / ( LPAREN WSP oidlist WSP RPAREN )
+    // oidlist = oid *( WSP DOLLAR WSP oid )
+    //
+    // `$` is optional, so that rule ID lists (`SUP ( 1 2 )`) are accepted.
+    _oids: ($) => choice($._schema_oid, $.oid_list),
+
+    oid_list: ($) =>
+      seq(
+        '(',
+        optional(seq($._schema_oid, repeat(seq(optional('$'), $._schema_oid)))),
+        ')',
+      ),
+
+    // qdescrs = qdescr / ( LPAREN WSP qdescrlist WSP RPAREN )
+    _qdstrings: ($) => choice($.qdstring, $.qdstring_list),
+
+    qdstring_list: ($) => seq('(', repeat($.qdstring), ')'),
+
+    // qdstring = SQUOTE dstring SQUOTE
+    qdstring: (_) => /'([^'\\\r\n]|\\[^\r\n]|\r?\n )*'/,
+
+    syntax_length: (_) => new RegExp(DIGITS),
+
+    // ---------------------------------------------------------------------
+    // OpenLDAP .schema files (slapd.conf schema directives)
+    // ---------------------------------------------------------------------
+
+    _schema_file: ($) =>
+      seq(
+        $._schema_statement,
+        repeat(choice($._schema_statement, $._blank_line)),
+      ),
+
+    _schema_statement: ($) =>
+      choice($.schema_directive, $.object_identifier_macro),
+
+    // attributetype ( ... ), objectclass ( ... ), ...
+    schema_directive: ($) =>
+      seq(
+        field('kind', choice(...SCHEMA_DIRECTIVES.map(keyword))),
+        field('definition', $.schema_definition),
+        $._eol,
+      ),
+
+    // objectidentifier <name> <oid>
+    object_identifier_macro: ($) =>
+      seq(
+        keyword('objectidentifier'),
+        field('name', alias($._identifier, $.descr)),
+        field('oid', choice($.oid, $.oid_macro)),
+        $._eol,
+      ),
   },
 });

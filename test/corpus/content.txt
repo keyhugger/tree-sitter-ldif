@@ -518,3 +518,44 @@ cn: b
       attribute: (attribute_description
         type: (attribute_type))
       value: (value))))
+
+================================================================================
+Folds inside keywords, names and punctuation
+================================================================================
+d
+ n: cn=Bar
+ bara,dc=example
+change
+ type: mod
+ ify
+repl
+ ace: descri
+ ption
+descri
+ ption;lang
+ -en:
+ : YWJj
+-
+--------------------------------------------------------------------------------
+
+(source_file
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_modify
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        (attrval_spec
+          attribute: (attribute_description
+            type: (attribute_type)
+            (option))
+          value: (base64_string))))))

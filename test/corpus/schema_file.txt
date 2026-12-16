@@ -1,0 +1,106 @@
+================================================================================
+Schema file
+================================================================================
+# $OpenLDAP$
+objectidentifier OLcfg 1.3.6.1.4.1.4203.1.12.2
+objectIdentifier OLcfgAt OLcfg:3
+
+attributetype ( 2.5.4.2 NAME 'knowledgeInformation'
+	DESC 'RFC2256: knowledge information'
+	EQUALITY caseIgnoreMatch
+	SYNTAX 1.3.6.1.4.1.1466.115.121.1.15{32768} )
+
+objectclass ( 2.5.6.6 NAME 'person'
+	DESC 'RFC2256: a person'
+	SUP top STRUCTURAL
+	MUST ( sn $ cn )
+	MAY ( userPassword $ telephoneNumber ) )
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (object_identifier_macro
+    name: (descr)
+    oid: (oid))
+  (object_identifier_macro
+    name: (descr)
+    oid: (oid_macro))
+  (schema_directive
+    definition: (schema_definition
+      oid: (oid)
+      (schema_element
+        value: (qdstring))
+      (schema_element
+        value: (qdstring))
+      (schema_element
+        value: (descr))
+      (schema_element
+        value: (oid)
+        length: (syntax_length))))
+  (schema_directive
+    definition: (schema_definition
+      oid: (oid)
+      (schema_element
+        value: (qdstring))
+      (schema_element
+        value: (qdstring))
+      (schema_element
+        value: (descr))
+      (schema_element)
+      (schema_element
+        value: (oid_list
+          (descr)
+          (descr)))
+      (schema_element
+        value: (oid_list
+          (descr)
+          (descr))))))
+
+================================================================================
+Commented out lines inside a definition
+================================================================================
+attributetype ( OLcfgAt:1 NAME 'olcExample'
+        DESC 'space indented'
+#	EQUALITY caseIgnoreMatch
+#	ORDERING caseIgnoreOrderingMatch
+        SUP name )
+# a top level comment
+ldapsyntax ( 1.3.6.1.4.1.1466.115.121.1.4 DESC 'Audio' )
+--------------------------------------------------------------------------------
+
+(source_file
+  (schema_directive
+    definition: (schema_definition
+      oid: (oid_macro)
+      (schema_element
+        value: (qdstring))
+      (schema_element
+        value: (qdstring))
+      (comment)
+      (comment)
+      (schema_element
+        value: (descr))))
+  (comment)
+  (schema_directive
+    definition: (schema_definition
+      oid: (oid)
+      (schema_element
+        value: (qdstring)))))
+
+================================================================================
+Leading blank lines
+================================================================================
+
+
+objectclass ( 2.5.6.0 NAME 'top' ABSTRACT MUST objectClass )
+--------------------------------------------------------------------------------
+
+(source_file
+  (schema_directive
+    definition: (schema_definition
+      oid: (oid)
+      (schema_element
+        value: (qdstring))
+      (schema_element)
+      (schema_element
+        value: (descr)))))
