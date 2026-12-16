@@ -1,0 +1,562 @@
+================================================================================
+RFC 2849 example 6: change records
+================================================================================
+version: 1
+# Add a new entry
+dn: cn=Fiona Jensen, ou=Marketing, dc=airius, dc=com
+changetype: add
+objectclass: top
+objectclass: person
+objectclass: organizationalPerson
+cn: Fiona Jensen
+sn: Jensen
+uid: fiona
+telephonenumber: +1 408 555 1212
+jpegphoto:< file:///usr/local/directory/photos/fiona.jpg
+
+# Delete an existing entry
+dn: cn=Robert Jensen, ou=Marketing, dc=airius, dc=com
+changetype: delete
+
+# Modify an entry's relative distinguished name
+dn: cn=Paul Jensen, ou=Product Development, dc=airius, dc=com
+changetype: modrdn
+newrdn: cn=Paula Jensen
+deleteoldrdn: 1
+
+# Rename an entry and move all of its children to a new location in
+# the directory tree (only implemented by LDAPv3 servers).
+dn: ou=PD Accountants, ou=Product Development, dc=airius, dc=com
+changetype: modrdn
+newrdn: ou=Product Development Accountants
+deleteoldrdn: 0
+newsuperior: ou=Accounting, dc=airius, dc=com
+
+# Modify an entry: add an additional value to the postaladdress
+# attribute, completely delete the description attribute, replace
+# the telephonenumber attribute with two values, and delete a specific
+# value from the facsimiletelephonenumber attribute
+dn: cn=Paula Jensen, ou=Product Development, dc=airius, dc=com
+changetype: modify
+add: postaladdress
+postaladdress: 123 Anystreet $ Sunnyvale, CA $ 94086
+-
+delete: description
+-
+replace: telephonenumber
+telephonenumber: +1 408 555 1234
+telephonenumber: +1 408 555 5678
+-
+delete: facsimiletelephonenumber
+facsimiletelephonenumber: +1 408 555 9876
+-
+
+# Modify an entry: replace the postaladdress attribute with an empty
+# set of values (which will cause the attribute to be removed), and
+# delete the entire description attribute. Note that the first will
+# always succeed, while the second will only succeed if at least
+# one value for the description attribute is present.
+dn: cn=Ingrid Jensen, ou=Product Support, dc=airius, dc=com
+changetype: modify
+replace: postaladdress
+-
+delete: description
+-
+--------------------------------------------------------------------------------
+
+(source_file
+  (version_spec
+    version: (version_number))
+  (comment)
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_add
+      (attrval_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        value: (value))
+      (attrval_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        value: (value))
+      (attrval_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        value: (value))
+      (attrval_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        value: (value))
+      (attrval_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        value: (value))
+      (attrval_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        value: (value))
+      (attrval_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        value: (value))
+      (attrval_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        value: (url))))
+  (comment)
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_delete))
+  (comment)
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_moddn
+      (newrdn
+        rdn: (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value))))
+      (deleteoldrdn
+        value: (boolean_flag))))
+  (comment)
+  (comment)
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_moddn
+      (newrdn
+        rdn: (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value))))
+      (deleteoldrdn
+        value: (boolean_flag))
+      (newsuperior
+        dn: (distinguished_name
+          (relative_distinguished_name
+            (attribute_type_and_value
+              type: (attribute_type)
+              value: (attribute_value)))
+          (relative_distinguished_name
+            (attribute_type_and_value
+              type: (attribute_type)
+              value: (attribute_value)))
+          (relative_distinguished_name
+            (attribute_type_and_value
+              type: (attribute_type)
+              value: (attribute_value)))))))
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_modify
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        (attrval_spec
+          attribute: (attribute_description
+            type: (attribute_type))
+          value: (value)))
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type)))
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        (attrval_spec
+          attribute: (attribute_description
+            type: (attribute_type))
+          value: (value))
+        (attrval_spec
+          attribute: (attribute_description
+            type: (attribute_type))
+          value: (value)))
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        (attrval_spec
+          attribute: (attribute_description
+            type: (attribute_type))
+          value: (value)))))
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_modify
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type)))
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type))))))
+
+================================================================================
+RFC 2849 example 7: change record with a control
+================================================================================
+version: 1
+# Delete an entry. The operation will attach the LDAPv3
+# Tree Delete Control defined in [9]. The criticality
+# field is "true" and the controlValue field is
+# absent, as required by [9].
+dn: ou=Product Development, dc=airius, dc=com
+control: 1.2.840.113556.1.4.805 true
+changetype: delete
+--------------------------------------------------------------------------------
+
+(source_file
+  (version_spec
+    version: (version_number))
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (control
+      type: (oid)
+      criticality: (criticality))
+    change: (change_delete)))
+
+================================================================================
+Controls with values
+================================================================================
+dn: cn=a
+control: 1.2.3.4 false: some value
+control: 1.2.3.5:: AAEC
+control: 1.2.3.6:< file:///tmp/control
+control: 1.2.3.7
+changetype: delete
+--------------------------------------------------------------------------------
+
+(source_file
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (control
+      type: (oid)
+      criticality: (criticality)
+      value: (value))
+    (control
+      type: (oid)
+      value: (base64_string))
+    (control
+      type: (oid)
+      value: (url))
+    (control
+      type: (oid))
+    change: (change_delete)))
+
+================================================================================
+Moddn with base64 newrdn and empty newsuperior
+================================================================================
+dn: cn=a,dc=example
+changetype: moddn
+newrdn:: Y249Yg==
+deleteoldrdn: 1
+newsuperior:
+--------------------------------------------------------------------------------
+
+(source_file
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_moddn
+      (newrdn
+        rdn: (base64_string))
+      (deleteoldrdn
+        value: (boolean_flag))
+      (newsuperior))))
+
+================================================================================
+Modify increment (RFC 4525)
+================================================================================
+dn: cn=counter,dc=example
+changetype: modify
+increment: uidNumber
+uidNumber: 1
+-
+--------------------------------------------------------------------------------
+
+(source_file
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_modify
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        (attrval_spec
+          attribute: (attribute_description
+            type: (attribute_type))
+          value: (value))))))
+
+================================================================================
+Modify without final dash
+================================================================================
+dn: cn=a
+changetype: modify
+replace: cn
+cn: b
+-
+add: description
+description: c
+
+dn: cn=b
+changetype: delete
+--------------------------------------------------------------------------------
+
+(source_file
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_modify
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        (attrval_spec
+          attribute: (attribute_description
+            type: (attribute_type))
+          value: (value)))
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        (attrval_spec
+          attribute: (attribute_description
+            type: (attribute_type))
+          value: (value)))))
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_delete)))
+
+================================================================================
+Case-insensitive change keywords
+================================================================================
+dn: cn=a
+changeType: Modify
+Replace: cn
+cn: b
+-
+--------------------------------------------------------------------------------
+
+(source_file
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_modify
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        (attrval_spec
+          attribute: (attribute_description
+            type: (attribute_type))
+          value: (value))))))
+
+================================================================================
+Attribute named like an operation inside a mod-spec
+================================================================================
+dn: cn=a
+changetype: modify
+replace: add
+add: value
+-
+--------------------------------------------------------------------------------
+
+(source_file
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_modify
+      (mod_spec
+        attribute: (attribute_description
+          type: (attribute_type))
+        (attrval_spec
+          attribute: (attribute_description
+            type: (attribute_type))
+          value: (value))))))
+
+================================================================================
+Mixed content and change records
+================================================================================
+dn: cn=a
+cn: a
+
+dn: cn=b
+changetype: delete
+--------------------------------------------------------------------------------
+
+(source_file
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (value)))
+  (change_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    change: (change_delete)))

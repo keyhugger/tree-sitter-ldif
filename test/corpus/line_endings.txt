@@ -1,0 +1,34 @@
+================================================================================
+Windows line endings
+================================================================================
+dn: cn=a
+cn: a
+
+dn: cn=b
+cn: b
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (value)))
+  (content_record
+    (dn_spec
+      dn: (distinguished_name
+        (relative_distinguished_name
+          (attribute_type_and_value
+            type: (attribute_type)
+            value: (attribute_value)))))
+    (attrval_spec
+      attribute: (attribute_description
+        type: (attribute_type))
+      value: (value))))
